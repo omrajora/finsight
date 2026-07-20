@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --color-ink: #0d1410;
+  --color-panel: #141d18;
+  --color-panel-hover: #1a251f;
+  --color-line: #263229;
+  --color-paper: #f4f1e8;
+  --color-paper-dim: #b8c2b7;
+  --color-gold: #d4a657;
+  --color-gold-dim: #a3853f;
+  --color-sage: #7fb894;
+  --color-rust: #c1666b;
+  --color-mist: #6b8a9e;
+}
+
+html, body, #root {
+  height: 100%;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+}
+
+::selection { background: var(--color-gold); color: var(--color-ink); }
+
+.font-display { font-family: var(--font-display); }
+.font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.ledger-rule {
+  border-bottom: 1px solid var(--color-line);
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
