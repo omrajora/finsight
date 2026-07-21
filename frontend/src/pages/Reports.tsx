@@ -21,9 +21,9 @@ export default function Reports() {
 
   useEffect(() => { api.get(`/reports/${period}`).then(setReport); }, [period]);
 
-  async function downloadCsv() {
+ async function downloadCsv() {
     const apiBase = import.meta.env.VITE_API_BASE_URL || '';
-    const res = await fetch(`/api/reports/${period}/export.csv`, {
+    const res = await fetch(`${apiBase}/api/reports/${period}/export.csv`, {
       headers: { Authorization: `Bearer ${getToken()}` },
     });
     const blob = await res.blob();
@@ -34,7 +34,6 @@ export default function Reports() {
     a.click();
     URL.revokeObjectURL(url);
   }
-
   return (
     <div>
       <SectionTitle sub="Summarized statements you can export and keep.">Reports</SectionTitle>
