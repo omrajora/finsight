@@ -20,7 +20,12 @@ import chatRoutes from './routes/chat.js';
 await connectDB();
 
 const app = express();
-app.use(cors());
+const allowedOrigins = [
+  'http://localhost:5173',
+  process.env.APP_URL,
+].filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get('/api/health', (req, res) => res.json({ ok: true, service: 'FinSight API' }));
