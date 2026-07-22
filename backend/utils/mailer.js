@@ -32,8 +32,6 @@ export async function sendEmail({ to, subject, html }) {
   const t = getTransporter();
   const from = process.env.SMTP_FROM || process.env.SMTP_USER || 'FinSight <no-reply@finsight.ai>';
   if (!t) {
-    // No SMTP configured — log to console instead of failing, so the app
-    // still works out of the box. The link is fully functional either way.
     console.log('\n=== EMAIL (SMTP not configured — printing instead) ===');
     console.log('To:', to);
     console.log('Subject:', subject);
@@ -43,6 +41,20 @@ export async function sendEmail({ to, subject, html }) {
   }
   await t.sendMail({ from, to, subject, html });
   return { delivered: true };
+}
+
+// Some free hosts (e.g. Render's free tier network) can silently hang or
+// heavily delay outbound SMTP connections. This wrapper guarantees a result
+// within `timeoutMs` either way, so the HTTP request never hangs — if the
+// timeout wins, the email may still arrive a bit later in the background,
+// but the caller gets a fast "not confirmed delivered" result and can show
+// a fallback link immediately instead of leaving the user staring at a
+// spinner forever.
+export function sendEmailWithTimeout(params, timeoutMs = 6000) {
+  return Promise.race([
+    sendEmail(params),
+    new Promise((resolve) => setTimeout(() => resolve({ delivered: false, timedOut: true }), timeoutMs)),
+  ]).catch(() => ({ delivered: false }));
 }
 
 export function verificationEmailHtml(name, link) {

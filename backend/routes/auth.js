@@ -8,7 +8,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { v4 as uuid } from 'uuid';
 import User from '../models/User.js';
 import { signToken, requireAuth, JWT_SECRET } from '../middleware/auth.js';
-import { sendEmail, verificationEmailHtml, resetPasswordEmailHtml, isEmailConfigured } from '../utils/mailer.js';
+import { sendEmailWithTimeout, verificationEmailHtml, resetPasswordEmailHtml, isEmailConfigured } from '../utils/mailer.js';
 
 const router = Router();
 const APP_URL = process.env.APP_URL || 'http://localhost:5173';
@@ -43,7 +43,7 @@ router.post('/register', async (req, res) => {
   });
 
   const link = `${APP_URL}/verify-email?token=${verificationToken}`;
-  const emailResult = await sendEmail({
+  const emailResult = await sendEmailWithTimeout({
     to: email, subject: 'Verify your FinSight account',
     html: verificationEmailHtml(name, link),
   });
@@ -83,7 +83,7 @@ router.post('/resend-verification', requireAuth, async (req, res) => {
   user.verification_expires = new Date(Date.now() + 24 * 3600 * 1000);
   await user.save();
   const link = `${APP_URL}/verify-email?token=${verificationToken}`;
-  const result = await sendEmail({ to: user.email, subject: 'Verify your FinSight account', html: verificationEmailHtml(user.name, link) });
+  const result = await sendEmailWithTimeout({ to: user.email, subject: 'Verify your FinSight account', html: verificationEmailHtml(user.name, link) });
   res.json({ ok: true, emailDelivered: result.delivered, ...(result.delivered ? {} : { devVerifyLink: link }) });
 });
 
@@ -118,7 +118,7 @@ router.post('/forgot-password', async (req, res) => {
   await user.save();
 
   const link = `${APP_URL}/reset-password?token=${resetToken}`;
-  const result = await sendEmail({ to: user.email, subject: 'Reset your FinSight password', html: resetPasswordEmailHtml(user.name, link) });
+  const result = await sendEmailWithTimeout({ to: user.email, subject: 'Reset your FinSight password', html: resetPasswordEmailHtml(user.name, link) });
   res.json({ ok: true, message: 'If that email exists, a reset link has been sent.', emailDelivered: result.delivered, ...(result.delivered ? {} : { devResetLink: link }) });
 });
 
