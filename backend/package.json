@@ -17,7 +17,9 @@
     "mongoose": "^9.7.4",
     "nodemailer": "^9.0.3",
     "qrcode": "^1.5.4",
+    "resend": "^4.0.0",
     "speakeasy": "^2.0.0",
     "uuid": "^9.0.1"
+    
   }
 }

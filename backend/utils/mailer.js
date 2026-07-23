@@ -1,16 +1,28 @@
 import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 
-// Reads real SMTP credentials from environment variables. Works with Gmail
-// (using an App Password), Outlook, or any SMTP provider (SendGrid, Resend, etc).
-// See README.md "Setting up real email" for exact setup steps.
+// Two ways to send real email, tried in order:
+//  1. Resend (HTTP API, not SMTP) — works even on hosts that block outbound
+//     SMTP ports, which some free-tier hosts do. Set RESEND_API_KEY.
+//  2. SMTP (Gmail App Password, etc.) — set SMTP_HOST/PORT/USER/PASS.
+// If neither is configured, emails are printed to the server console instead
+// (with a fully working link), so the app still runs without any setup.
 let transporter = null;
-let configured = false;
+let smtpConfigured = false;
+let resendClient = null;
+
+function getResend() {
+  if (resendClient) return resendClient;
+  if (!process.env.RESEND_API_KEY) return null;
+  resendClient = new Resend(process.env.RESEND_API_KEY);
+  return resendClient;
+}
 
 function getTransporter() {
   if (transporter) return transporter;
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) {
-    configured = false;
+    smtpConfigured = false;
     return null;
   }
   transporter = nodemailer.createTransport({
@@ -19,20 +31,32 @@ function getTransporter() {
     secure: Number(SMTP_PORT) === 465,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
   });
-  configured = true;
+  smtpConfigured = true;
   return transporter;
 }
 
 export function isEmailConfigured() {
   getTransporter();
-  return configured;
+  return !!getResend() || smtpConfigured;
 }
 
 export async function sendEmail({ to, subject, html }) {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER || 'FinSight <onboarding@resend.dev>';
+
+  const resend = getResend();
+  if (resend) {
+    try {
+      const result = await resend.emails.send({ from, to, subject, html });
+      if (result.error) throw new Error(result.error.message || 'Resend send failed');
+      return { delivered: true, via: 'resend' };
+    } catch (err) {
+      console.error('Resend send failed, falling back to SMTP if configured:', err.message);
+    }
+  }
+
   const t = getTransporter();
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER || 'FinSight <no-reply@finsight.ai>';
   if (!t) {
-    console.log('\n=== EMAIL (SMTP not configured — printing instead) ===');
+    console.log('\n=== EMAIL (no email service configured — printing instead) ===');
     console.log('To:', to);
     console.log('Subject:', subject);
     console.log(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
@@ -40,7 +64,7 @@ export async function sendEmail({ to, subject, html }) {
     return { delivered: false };
   }
   await t.sendMail({ from, to, subject, html });
-  return { delivered: true };
+  return { delivered: true, via: 'smtp' };
 }
 
 // Some free hosts (e.g. Render's free tier network) can silently hang or
