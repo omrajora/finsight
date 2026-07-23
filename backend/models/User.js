@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   password_hash: { type: String, default: null },
   currency: { type: String, default: 'INR' },
   monthly_income: { type: Number, default: 0 },
-  google_id: { type: String, default: null, unique: true, sparse: true },
+ google_id: { type: String, unique: true, sparse: true },
   avatar_url: { type: String, default: null },
   email_verified: { type: Boolean, default: false },
   verification_token: { type: String, default: null },
