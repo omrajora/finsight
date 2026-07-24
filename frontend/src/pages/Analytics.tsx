@@ -29,7 +29,7 @@ export default function Analytics() {
     <div>
       <SectionTitle sub="Where your money goes, broken down every way that matters.">Analytics</SectionTitle>
 
-      <div className="grid grid-cols-2 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
         <Card>
           <p className="text-xs uppercase tracking-wider text-paper-dim mb-3">Spending by Category</p>
           <ResponsiveContainer width="100%" height={220}>
@@ -40,7 +40,7 @@ export default function Analytics() {
               <Tooltip contentStyle={{ background: '#141d18', border: '1px solid #263229', borderRadius: 8, fontSize: 12 }} formatter={(v) => formatMoney(Number(v))} />
             </PieChart>
           </ResponsiveContainer>
-          <div className="grid grid-cols-2 gap-1 mt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 mt-2">
             {categories.map((c, i) => (
               <div key={c.category} className="flex items-center gap-2 text-xs">
                 <span className="w-2 h-2 rounded-full" style={{ background: COLORS[i % COLORS.length] }} />
@@ -66,7 +66,7 @@ export default function Analytics() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
         <Card>
           <p className="text-xs uppercase tracking-wider text-paper-dim mb-3">Spending Heatmap</p>
           <div className="space-y-2">
@@ -109,7 +109,7 @@ export default function Analytics() {
 
       <Card>
         <p className="text-xs uppercase tracking-wider text-paper-dim mb-3">Top Merchants</p>
-        <div className="grid grid-cols-3 gap-x-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6">
           {merchants.map((m) => (
             <div key={m.merchant} className="flex justify-between text-sm ledger-rule py-2">
               <span>{m.merchant}</span>

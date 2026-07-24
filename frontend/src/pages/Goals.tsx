@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { Card, SectionTitle, formatMoney, EmptyState } from '../components/ui';
+import { Card, SectionTitle, formatMoney, EmptyState, Spinner } from '../components/ui';
 import { Plus, X, Target } from 'lucide-react';
 
 interface Goal { id: string; name: string; target_amount: number; current_amount: number; target_date?: string; progressPercent: number; }
@@ -19,7 +19,7 @@ export default function Goals() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <SectionTitle sub="Name what you're saving for, and watch it get closer.">Goals</SectionTitle>
         <button onClick={() => setShowForm(true)} className="flex items-center gap-1.5 bg-gold text-ink text-sm font-medium px-4 py-2 rounded-md hover:bg-gold-dim transition-colors h-fit">
           <Plus size={15} /> New goal
@@ -29,7 +29,7 @@ export default function Goals() {
       {goals.length === 0 ? (
         <EmptyState title="No goals yet" hint="Create one — like 'Buy Laptop' or 'Emergency Fund'." />
       ) : (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {goals.map((g) => (
             <Card key={g.id}>
               <div className="flex items-center gap-2 mb-1">
@@ -100,7 +100,7 @@ function GoalForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
             className="w-full bg-ink border border-line rounded-md px-3 py-2 text-sm focus:outline-none focus:border-gold" />
           {error && <p className="text-sm text-rust">{error}</p>}
           <button type="submit" disabled={busy} className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50">
-            {busy ? 'Saving…' : 'Save goal'}
+            {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Saving…</span> : 'Save goal'}
           </button>
         </form>
       </div>

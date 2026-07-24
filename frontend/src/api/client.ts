@@ -1,3 +1,6 @@
+// In local dev, Vite proxies "/api" to localhost:4000 (see vite.config.ts).
+// In production (deployed), the frontend and backend live on different
+// domains, so we point straight at the real backend URL instead.
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 const BASE = API_BASE_URL ? `${API_BASE_URL}/api` : '/api';
 

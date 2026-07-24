@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams, Link, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { Wallet } from 'lucide-react';
+import { Spinner } from '../components/ui';
 
 export default function ResetPassword() {
   const [params] = useSearchParams();
@@ -34,7 +35,7 @@ export default function ResetPassword() {
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-2 justify-center mb-8">
           <Wallet size={22} className="text-gold" />
-          <span className="font-display text-2xl text-paper">FinSight <span className="text-gold">AI</span></span>
+          <span className="font-display text-2xl text-paper">FinSight</span>
         </div>
         <div className="bg-panel border border-line rounded-lg p-6">
           {!token ? (
@@ -54,7 +55,7 @@ export default function ResetPassword() {
               {error && <p className="text-sm text-rust">{error}</p>}
               <button type="submit" disabled={busy}
                 className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50">
-                {busy ? 'Updating…' : 'Update password'}
+                {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Updating…</span> : 'Update password'}
               </button>
             </form>
           )}

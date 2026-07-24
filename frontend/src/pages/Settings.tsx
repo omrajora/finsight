@@ -95,7 +95,7 @@ export default function Settings() {
 
       <Card className="mb-4">
         <p className="text-xs uppercase tracking-wider text-paper-dim mb-3">Profile</p>
-        <form onSubmit={saveProfile} className="grid grid-cols-2 gap-3">
+        <form onSubmit={saveProfile} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs text-paper-dim">Name</label>
             <input value={name} onChange={(e) => setName(e.target.value)}
@@ -106,7 +106,7 @@ export default function Settings() {
             <input type="number" value={income} onChange={(e) => setIncome(e.target.value)} placeholder="60000"
               className="w-full mt-1 bg-ink border border-line rounded-md px-3 py-2 text-sm focus:outline-none focus:border-gold" />
           </div>
-          <div className="col-span-2">
+          <div className="sm:col-span-2">
             {profileMsg && <p className="text-xs text-sage mb-2">{profileMsg}</p>}
             <button type="submit" disabled={busy} className="bg-gold text-ink text-sm font-medium px-4 py-2 rounded-md hover:bg-gold-dim transition-colors disabled:opacity-50">
               Save profile
@@ -115,7 +115,7 @@ export default function Settings() {
         </form>
       </Card>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card>
           <div className="flex items-center gap-2 mb-3">
             <MailWarning size={16} className="text-gold" />

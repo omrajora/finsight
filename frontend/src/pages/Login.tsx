@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { Wallet } from 'lucide-react';
+import { Spinner } from '../components/ui';
 
 export default function Login() {
   const { login, verify2fa } = useAuth();
@@ -67,7 +68,7 @@ export default function Login() {
             {error && <p className="text-sm text-rust">{error}</p>}
             <button type="submit" disabled={busy}
               className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50">
-              {busy ? 'Verifying…' : 'Verify'}
+              {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Verifying…</span> : 'Verify'}
             </button>
             <button type="button" onClick={() => { setPendingToken(null); setCode(''); }} className="w-full text-xs text-paper-dim hover:text-paper">
               Back to login
@@ -98,9 +99,8 @@ export default function Login() {
                 type="submit" disabled={busy}
                 className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50"
               >
-                {busy ? 'Signing in…' : 'Sign in'}
+                {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Signing in…</span> : 'Sign in'}
               </button>
-          
             </form>
 
             <div className="flex items-center gap-3 my-4">

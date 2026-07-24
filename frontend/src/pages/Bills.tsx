@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { Card, SectionTitle, formatMoney, EmptyState, Badge } from '../components/ui';
+import { Card, SectionTitle, formatMoney, EmptyState, Badge, Spinner } from '../components/ui';
 import { Plus, X, Check } from 'lucide-react';
 
 interface Bill { id: string; name: string; amount: number; due_date: string; isPaid: boolean; daysUntil: number; isOverdue: boolean; }
@@ -19,7 +19,7 @@ export default function Bills() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <SectionTitle sub="Never miss rent, electricity, or that last internet payment.">Bills</SectionTitle>
         <button onClick={() => setShowForm(true)} className="flex items-center gap-1.5 bg-gold text-ink text-sm font-medium px-4 py-2 rounded-md hover:bg-gold-dim transition-colors h-fit">
           <Plus size={15} /> Add bill
@@ -91,7 +91,7 @@ function BillForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => vo
             className="w-full bg-ink border border-line rounded-md px-3 py-2 text-sm focus:outline-none focus:border-gold" />
           {error && <p className="text-sm text-rust">{error}</p>}
           <button type="submit" disabled={busy} className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50">
-            {busy ? 'Saving…' : 'Save bill'}
+            {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Saving…</span> : 'Save bill'}
           </button>
         </form>
       </div>

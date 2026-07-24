@@ -21,7 +21,7 @@ export default function Reports() {
 
   useEffect(() => { api.get(`/reports/${period}`).then(setReport); }, [period]);
 
- async function downloadCsv() {
+  async function downloadCsv() {
     const apiBase = import.meta.env.VITE_API_BASE_URL || '';
     const res = await fetch(`${apiBase}/api/reports/${period}/export.csv`, {
       headers: { Authorization: `Bearer ${getToken()}` },
@@ -34,12 +34,13 @@ export default function Reports() {
     a.click();
     URL.revokeObjectURL(url);
   }
+
   return (
     <div>
       <SectionTitle sub="Summarized statements you can export and keep.">Reports</SectionTitle>
 
-      <div className="flex items-center justify-between mb-5">
-        <div className="flex gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+        <div className="flex gap-2 flex-wrap">
           {PERIODS.map((p) => (
             <button key={p.key} onClick={() => setPeriod(p.key)}
               className={`text-sm px-3 py-1.5 rounded-full border ${period === p.key ? 'border-gold text-gold' : 'border-line text-paper-dim'}`}>
@@ -47,14 +48,14 @@ export default function Reports() {
             </button>
           ))}
         </div>
-        <button onClick={downloadCsv} className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-md border border-line text-paper-dim hover:border-gold hover:text-gold transition-colors">
+        <button onClick={downloadCsv} className="flex items-center justify-center gap-1.5 text-sm px-4 py-2 rounded-md border border-line text-paper-dim hover:border-gold hover:text-gold transition-colors">
           <Download size={14} /> Export CSV
         </button>
       </div>
 
       {report && (
         <>
-          <div className="grid grid-cols-4 gap-4 mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <Card><p className="text-xs text-paper-dim">Income</p><p className="font-mono-num text-lg text-sage mt-1">{formatMoney(report.summary.income)}</p></Card>
             <Card><p className="text-xs text-paper-dim">Expense</p><p className="font-mono-num text-lg text-rust mt-1">{formatMoney(report.summary.expense)}</p></Card>
             <Card><p className="text-xs text-paper-dim">Net</p><p className="font-mono-num text-lg text-gold mt-1">{formatMoney(report.summary.net)}</p></Card>

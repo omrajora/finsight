@@ -53,3 +53,45 @@ export function Badge({ children, tone = 'default' }: { children: ReactNode; ton
   }[tone];
   return <span className={`text-xs px-2 py-0.5 rounded-full ${cls}`}>{children}</span>;
 }
+
+export function Spinner({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      className="animate-spin text-gold"
+      style={{ width: size, height: size }}
+      viewBox="0 0 24 24"
+      fill="none"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity="0.2" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function PageLoader({ label = 'Loading…' }: { label?: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 py-24 text-paper-dim">
+      <Spinner size={28} />
+      <p className="text-sm">{label}</p>
+    </div>
+  );
+}
+
+export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  return (
+    <div className="border border-rust/30 bg-rust/10 rounded-lg p-4 flex items-start justify-between gap-4">
+      <div>
+        <p className="text-sm text-rust font-medium">Something went wrong</p>
+        <p className="text-sm text-paper-dim mt-0.5">{message}</p>
+      </div>
+      {onRetry && (
+        <button
+          onClick={onRetry}
+          className="shrink-0 text-xs px-3 py-1.5 rounded-md border border-rust/40 text-rust hover:bg-rust/10 transition-colors whitespace-nowrap"
+        >
+          Try again
+        </button>
+      )}
+    </div>
+  );
+}

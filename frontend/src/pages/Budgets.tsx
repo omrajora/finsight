@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { Card, SectionTitle, formatMoney, EmptyState } from '../components/ui';
+import { Card, SectionTitle, formatMoney, EmptyState, Spinner } from '../components/ui';
 import { Plus, X, Sparkles } from 'lucide-react';
 
 interface BudgetRow { id: string; category: string; amount: number; spent: number; remaining: number; percentUsed: number; }
@@ -19,7 +19,7 @@ export default function Budgets() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <SectionTitle sub="Set limits, and watch how close you're running to them.">Budgets</SectionTitle>
         <button onClick={() => setShowForm(true)} className="flex items-center gap-1.5 bg-gold text-ink text-sm font-medium px-4 py-2 rounded-md hover:bg-gold-dim transition-colors h-fit">
           <Plus size={15} /> New budget
@@ -29,7 +29,7 @@ export default function Budgets() {
       {budgets.length === 0 ? (
         <EmptyState title="No budgets set for this month" hint="Add one, or use a recommendation below." />
       ) : (
-        <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           {budgets.map((b) => (
             <Card key={b.id}>
               <div className="flex justify-between items-baseline mb-2">
@@ -53,7 +53,7 @@ export default function Budgets() {
           <p className="text-xs uppercase tracking-wider text-paper-dim">Smart Budget Recommendations</p>
         </div>
         <p className="text-xs text-paper-dim mb-3">Based on your trailing spending average, plus a 10% buffer.</p>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {recs.map((r) => (
             <div key={r.category} className="flex justify-between text-sm ledger-rule pb-2">
               <span>{r.category}</span>
@@ -107,7 +107,7 @@ function BudgetForm({ onClose, onSaved }: { onClose: () => void; onSaved: () => 
             className="w-full bg-ink border border-line rounded-md px-3 py-2 text-sm focus:outline-none focus:border-gold" />
           {error && <p className="text-sm text-rust">{error}</p>}
           <button type="submit" disabled={busy} className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50">
-            {busy ? 'Saving…' : 'Save budget'}
+            {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Saving…</span> : 'Save budget'}
           </button>
         </form>
       </div>

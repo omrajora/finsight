@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
-import { Card, SectionTitle, formatMoney, Badge, EmptyState } from '../components/ui';
+import { Card, SectionTitle, formatMoney, Badge, EmptyState, PageLoader, Spinner } from '../components/ui';
 import { Plus, X, Trash2 } from 'lucide-react';
 
 interface Tx {
@@ -32,7 +32,7 @@ export default function Transactions() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <SectionTitle sub="Every rupee, categorized and searchable.">Transactions</SectionTitle>
         <button
           onClick={() => setShowForm(true)}
@@ -42,7 +42,7 @@ export default function Transactions() {
         </button>
       </div>
 
-      <div className="flex gap-2 mb-4">
+      <div className="flex gap-2 mb-4 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
         <button onClick={() => setFilterCategory('')} className={`text-xs px-3 py-1.5 rounded-full border ${!filterCategory ? 'border-gold text-gold' : 'border-line text-paper-dim'}`}>All</button>
         {CATEGORIES.map((c) => (
           <button key={c} onClick={() => setFilterCategory(c)} className={`text-xs px-3 py-1.5 rounded-full border ${filterCategory === c ? 'border-gold text-gold' : 'border-line text-paper-dim'}`}>{c}</button>
@@ -51,7 +51,7 @@ export default function Transactions() {
 
       <Card>
         {loading ? (
-          <p className="text-paper-dim text-sm">Loading…</p>
+          <PageLoader label="Loading transactions…" />
         ) : txs.length === 0 ? (
           <EmptyState title="No transactions yet" hint="Add your first transaction to start tracking." />
         ) : (
@@ -147,7 +147,7 @@ function TransactionForm({ onClose, onSaved }: { onClose: () => void; onSaved: (
           {error && <p className="text-sm text-rust">{error}</p>}
           <button type="submit" disabled={busy}
             className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50">
-            {busy ? 'Saving…' : 'Save transaction'}
+            {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Saving…</span> : 'Save transaction'}
           </button>
         </form>
       </div>

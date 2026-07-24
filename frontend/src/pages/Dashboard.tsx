@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { api } from '../api/client';
-import { Card, SectionTitle, StatCard, formatMoney, Badge } from '../components/ui';
+import { Card, SectionTitle, StatCard, formatMoney, Badge, PageLoader, ErrorBanner } from '../components/ui';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { Sparkles } from 'lucide-react';
 
@@ -23,13 +23,18 @@ interface DashboardData {
 export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    api.get('/dashboard').then(setData).catch((e) => setError(e.message));
+  const load = useCallback(() => {
+    setLoading(true);
+    setError('');
+    api.get('/dashboard').then(setData).catch((e) => setError(e.message)).finally(() => setLoading(false));
   }, []);
 
-  if (error) return <p className="text-rust">{error}</p>;
-  if (!data) return <p className="text-paper-dim">Loading…</p>;
+  useEffect(() => { load(); }, [load]);
+
+  if (error) return <ErrorBanner message={error} onRetry={load} />;
+  if (loading || !data) return <PageLoader label="Loading your dashboard…" />;
 
   const healthTier = data.financialHealthScore >= 70 ? 'good' : data.financialHealthScore >= 40 ? 'fair' : 'poor';
   const healthTextCls = { good: 'text-sage', fair: 'text-gold', poor: 'text-rust' }[healthTier];
@@ -39,15 +44,15 @@ export default function Dashboard() {
     <div>
       <SectionTitle sub="Your complete financial picture, updated in real time.">Dashboard</SectionTitle>
 
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard label="Net Worth" value={formatMoney(data.netWorth)} accent={data.netWorth >= 0 ? 'sage' : 'rust'} />
         <StatCard label="Monthly Income" value={formatMoney(data.monthlyIncome)} accent="mist" />
         <StatCard label="Monthly Expense" value={formatMoney(data.monthlyExpense)} accent="rust" />
         <StatCard label="Savings Rate" value={`${data.savingsRate}%`} accent="sage" sub={formatMoney(data.savings) + ' saved'} />
       </div>
 
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <Card className="col-span-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+        <Card className="sm:col-span-2">
           <p className="text-xs uppercase tracking-wider text-paper-dim mb-3">Weekly Spending</p>
           <ResponsiveContainer width="100%" height={180}>
             <AreaChart data={data.weeklySpending}>
@@ -81,7 +86,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card>
           <p className="text-xs uppercase tracking-wider text-paper-dim mb-3">Active Budgets</p>
           <div className="space-y-3">

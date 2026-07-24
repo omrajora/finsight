@@ -22,7 +22,7 @@ export default function Insights() {
     <div>
       <SectionTitle sub="Pattern recognition over your own spending history — regression-based forecasting and statistical anomaly detection, running entirely on your data.">AI Insights</SectionTitle>
 
-      <div className="grid grid-cols-3 gap-4 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
         <Card>
           <p className="text-xs text-paper-dim mb-1">Next Day</p>
           <p className="font-mono-num text-xl text-gold">{forecast ? formatMoney(forecast.nextDay) : '—'}</p>
@@ -57,7 +57,7 @@ export default function Insights() {
         )}
       </Card>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Card>
           <div className="flex items-center gap-2 mb-3">
             <Sparkles size={14} className="text-gold" />

@@ -23,7 +23,7 @@ export default function Badges() {
     <div>
       <SectionTitle sub="Small wins, tracked — because building good habits deserves recognition.">Badges</SectionTitle>
       {earned.length === 0 && <EmptyState title="No badges earned yet" hint="Log transactions, hit savings goals, and stay within budget to earn them." />}
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {ALL_BADGES.map((b) => {
           const isEarned = earnedCodes.has(b.code);
           const earnedBadge = earned.find((e) => e.code === b.code);

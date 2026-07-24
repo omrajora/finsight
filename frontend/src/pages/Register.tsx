@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import GoogleSignInButton from '../components/GoogleSignInButton';
 import { Wallet, MailCheck } from 'lucide-react';
+import { Spinner } from '../components/ui';
 
 export default function Register() {
   const { register } = useAuth();
@@ -38,7 +39,7 @@ export default function Register() {
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-2 justify-center mb-8">
           <Wallet size={22} className="text-gold" />
-          <span className="font-display text-2xl text-paper">FinSight <span className="text-gold">AI</span></span>
+          <span className="font-display text-2xl text-paper">FinSight</span>
         </div>
 
         {verifyNotice ? (
@@ -81,7 +82,7 @@ export default function Register() {
               {error && <p className="text-sm text-rust">{error}</p>}
               <button type="submit" disabled={busy}
                 className="w-full bg-gold text-ink font-medium py-2 rounded-md text-sm hover:bg-gold-dim transition-colors disabled:opacity-50">
-                {busy ? 'Creating account…' : 'Create account'}
+                {busy ? <span className="flex items-center justify-center gap-2"><Spinner size={14} /> Creating account…</span> : 'Create account'}
               </button>
             </form>
 
