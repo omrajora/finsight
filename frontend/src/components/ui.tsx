@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function formatMoney(amount: number, currency = 'INR') {
   const symbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency;
@@ -92,6 +93,43 @@ export function ErrorBanner({ message, onRetry }: { message: string; onRetry?: (
           Try again
         </button>
       )}
+    </div>
+  );
+}
+
+export function PasswordInput({
+  value, onChange, placeholder, required, minLength, autoFocus, className = '',
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  required?: boolean;
+  minLength?: number;
+  autoFocus?: boolean;
+  className?: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <div className="relative">
+      <input
+        type={visible ? 'text' : 'password'}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        required={required}
+        minLength={minLength}
+        autoFocus={autoFocus}
+        className={`w-full bg-ink border border-line rounded-md px-3 py-2 pr-10 text-sm text-paper focus:outline-none focus:border-gold ${className}`}
+      />
+      <button
+        type="button"
+        onClick={() => setVisible((v) => !v)}
+        tabIndex={-1}
+        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-paper-dim hover:text-paper transition-colors"
+        aria-label={visible ? 'Hide password' : 'Show password'}
+      >
+        {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
     </div>
   );
 }
