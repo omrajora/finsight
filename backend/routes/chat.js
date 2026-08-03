@@ -6,19 +6,85 @@ import { forecastExpense, recommendBudgets } from '../utils/analytics.js';
 const router = Router();
 router.use(requireAuth);
 
+// Calls Groq's free LLM API. Only real numbers from the user's own data are
+// given to the model, so it can't invent figures. Returns null (never throws)
+// if Groq isn't configured, errors, or takes longer than 8 seconds — the
+// route falls back to the rule-based reply in that case.
+async function askGroq(message, summary) {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) return null;
+
+  const systemPrompt = `You are FinSight, a friendly personal finance assistant. Answer the user's question using ONLY the JSON financial data given below — never invent numbers that aren't in it. Keep replies short (2-4 sentences), use ₹ for currency, and if the data doesn't cover the question, say so honestly instead of guessing.
+
+Financial data:
+${JSON.stringify(summary)}`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: message },
+        ],
+        temperature: 0.3,
+        max_tokens: 300,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!response.ok) return null;
+    const data = await response.json();
+    return data.choices?.[0]?.message?.content?.trim() || null;
+  } catch {
+    clearTimeout(timeout);
+    return null;
+  }
+}
+
 router.post('/', async (req, res) => {
   const { message } = req.body;
   if (!message) return res.status(400).json({ error: 'message is required.' });
-  const q = message.toLowerCase();
   const userId = req.userId;
-  const txs = (await Transaction.find({ user_id: userId })).map(t => t.toJSON());
+  const txs = (await Transaction.find({ user_id: userId })).map((t) => t.toJSON());
   const expenses = txs.filter((t) => t.type === 'expense');
   const now = new Date();
   const month = now.toISOString().slice(0, 7);
   const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 7);
 
+  // Try the real LLM first (if GROQ_API_KEY is set on the server).
+  if (process.env.GROQ_API_KEY) {
+    const byCategory = {};
+    for (const t of expenses.filter((t) => t.occurred_at.startsWith(month))) {
+      byCategory[t.category] = (byCategory[t.category] || 0) + t.amount;
+    }
+    const summary = {
+      thisMonthIncome: txs.filter((t) => t.type === 'income' && t.occurred_at.startsWith(month)).reduce((s, t) => s + t.amount, 0),
+      thisMonthExpense: expenses.filter((t) => t.occurred_at.startsWith(month)).reduce((s, t) => s + t.amount, 0),
+      lastMonthExpense: expenses.filter((t) => t.occurred_at.startsWith(lastMonth)).reduce((s, t) => s + t.amount, 0),
+      thisMonthByCategory: byCategory,
+      recentTransactions: txs.slice(0, 15).map((t) => ({
+        date: t.occurred_at.slice(0, 10), type: t.type, category: t.category, merchant: t.merchant, amount: t.amount,
+      })),
+      forecastNextMonth: forecastExpense(txs).nextMonth,
+    };
+    const llmReply = await askGroq(message, summary);
+    if (llmReply) return res.json({ reply: llmReply, chart: null });
+  }
+
+  // Fallback: rule-based reply — works even with zero API keys configured.
+  const { reply, chart } = ruleBasedReply(txs, expenses, message.toLowerCase(), month, lastMonth);
+  res.json({ reply, chart });
+});
+
+function ruleBasedReply(txs, expenses, q, month, lastMonth) {
   let reply = null;
   let chart = null;
+  const now = new Date();
 
   const monthNames = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' };
   const mentionedMonths = Object.keys(monthNames).filter((m) => q.includes(m));
@@ -91,8 +157,8 @@ router.post('/', async (req, res) => {
     reply = `You've spent ${totalExp} so far this month across ${expenses.filter((t) => t.occurred_at.startsWith(month)).length} transactions. Try asking things like "where did I spend the most money?", "how much did I save?", or "predict next month".`;
   }
 
-  res.json({ reply, chart });
-});
+  return { reply, chart };
+}
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 

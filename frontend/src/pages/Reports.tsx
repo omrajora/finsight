@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, getToken } from '../api/client';
 import { Card, SectionTitle, formatMoney } from '../components/ui';
-import { Download } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 
 const PERIODS = [
   { key: 'weekly', label: 'Weekly' },
@@ -33,6 +33,19 @@ export default function Reports() {
     a.download = `finsight-${period}-report.csv`;
     a.click();
     URL.revokeObjectURL(url);
+    async function downloadPdf() {
+    const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+    const res = await fetch(`${apiBase}/api/reports/${period}/export.pdf`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `finsight-${period}-report.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
   }
 
   return (
@@ -52,6 +65,14 @@ export default function Reports() {
           <Download size={14} /> Export CSV
         </button>
       </div>
+      <div className="flex gap-2">
+  <button onClick={downloadPdf} className="flex items-center justify-center gap-1.5 text-sm px-4 py-2 rounded-md border border-line text-paper-dim hover:border-gold hover:text-gold transition-colors">
+    <FileText size={14} /> Export PDF
+  </button>
+  <button onClick={downloadCsv} className="flex items-center justify-center gap-1.5 text-sm px-4 py-2 rounded-md border border-line text-paper-dim hover:border-gold hover:text-gold transition-colors">
+    <Download size={14} /> Export CSV
+  </button>
+</div>
 
       {report && (
         <>
